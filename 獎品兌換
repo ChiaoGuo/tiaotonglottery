@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>獎品核銷</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .prize-name {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0 0 8px;
+      color: #0f172a;
+    }
+    .clock {
+      font-size: 13px;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 18px;
+      letter-spacing: 0.25em;
+      text-align: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus {
+      border-color: #1e293b;
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 13px;
+      margin: -4px 0 12px;
+      min-height: 18px;
+      text-align: center;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .state-view {
+      display: none;
+      text-align: center;
+      padding: 10px 4px;
+    }
+    .state-view.active {
+      display: block;
+    }
+    .icon-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .icon-success { background: #dcfce7; color: #16a34a; }
+    .icon-dup { background: #fee2e2; color: #dc2626; }
+    .state-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+    .state-desc {
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.6;
+      margin: 0 0 18px;
+    }
+    .meta-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #334155;
+      text-align: left;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- 狀態 1：待核銷 -->
+    <div id="view-form" class="state-view active">
+      <div class="header">
+        <div class="badge" id="venue-badge"></div>
+        <h1 class="prize-name" id="prize-title"></h1>
+        <div class="clock" id="live-clock">載入時間中...</div>
+      </div>
+
+      <div class="notice">
+        此頁由現場店員操作核銷，請勿自行輸入送出
+      </div>
+
+      <div class="field">
+        <label for="pin">店員核銷碼</label>
+        <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+      </div>
+
+      <div id="error-msg" class="error-msg"></div>
+      <button id="submit-btn" class="btn" type="button">確認核銷</button>
+    </div>
+
+    <!-- 狀態 2：核銷成功 -->
+    <div id="view-success" class="state-view">
+      <div class="icon-circle icon-success">✓</div>
+      <h2 class="state-title">核銷完成</h2>
+      <p class="state-desc">已完成兌換紀錄，請交付獎品</p>
+      <div class="meta-box" id="success-meta"></div>
+    </div>
+
+    <!-- 狀態 3：重複領取阻擋 -->
+    <div id="view-duplicate" class="state-view">
+      <div class="icon-circle icon-dup">!</div>
+      <h2 class="state-title">此獎項已兌換</h2>
+      <p class="state-desc">此裝置已完成領取，無法重複核銷</p>
+      <div class="meta-box" id="dup-meta"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 設定區 =====
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzcOYWBhVePrR_XSlwtxp1tvW_EvzXBv2eIfZOdE1jWuympmFEgkCDAdHuQyC8UdU4-Sg/exec';
+    const DEFAULT_PRIZE = '條通小狸貓達摩通開運款鑰匙圈';
+    const VENUE_NAME = '舞齡咖啡館 中山條通店';
+    // ==================
+
+    const params = new URLSearchParams(window.location.search);
+    const PRIZE_NAME = params.get('prize') || DEFAULT_PRIZE;
+    const STORAGE_KEY = 'joleehi_redeemed_v2_' + PRIZE_NAME;
+
+    document.getElementById('venue-badge').textContent = VENUE_NAME;
+    document.getElementById('prize-title').textContent = PRIZE_NAME;
+
+    // 即時時鐘（防止截圖）
+    function updateClock() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('live-clock').textContent =
+        now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate()) + ' ' +
+        pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function showView(id) {
+      document.querySelectorAll('.state-view').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function renderMeta(containerId, lines) {
+      const el = document.getElementById(containerId);
+      el.replaceChildren();
+      lines.forEach(text => {
+        const div = document.createElement('div');
+        div.textContent = text;
+        el.appendChild(div);
+      });
+    }
+
+    // 裝置快取檢查：已核銷過直接鎖定
+    try {
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (cached) {
+        const info = JSON.parse(cached);
+        renderMeta('dup-meta', [
+          '獎品：' + info.prize,
+          '核銷編號：' + info.serial,
+          '兌換時間：' + info.redeemedAt
+        ]);
+        showView('view-duplicate');
+      }
+    } catch (e) {}
+
+    // 送出核銷
+    const btn = document.getElementById('submit-btn');
+    const pinInput = document.getElementById('pin');
+    const errorEl = document.getElementById('error-msg');
+
+    async function handleRedeem() {
+      const pin = pinInput.value.trim();
+      errorEl.textContent = '';
+
+      if (!pin) {
+        errorEl.textContent = '請輸入店員核銷碼';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '核銷驗證中...';
+
+      try {
+        // 使用 text/plain 避免觸發 CORS preflight，讓 GAS doPost 可直接接收
+        const response = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ pin: pin, prizeName: PRIZE_NAME })
+        });
+
+        const res = await response.json();
+
+        if (res.ok) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              prize: res.prize,
+              serial: res.serial,
+              redeemedAt: res.redeemedAt
+            }));
+          } catch (e) {}
+
+          renderMeta('success-meta', [
+            '獎品：' + res.prize,
+            '核銷編號：' + res.serial,
+            '核銷時間：' + res.redeemedAt
+          ]);
+          showView('view-success');
+        } else {
+          errorEl.textContent = res.message || '核銷失敗，請重試';
+          btn.disabled = false;
+          btn.textContent = '確認核銷';
+        }
+      } catch (err) {
+        errorEl.textContent = '連線失敗，請確認網路或 GAS 部署權限後再試';
+        btn.disabled = false;
+        btn.textContent = '確認核銷';
+      }
+    }
+
+    btn.addEventListener('click', handleRedeem);
+    pinInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !btn.disabled) handleRedeem();
+    });
+  </script>
+</body>
+</html>
