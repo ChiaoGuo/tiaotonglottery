@@ -7,6 +7,33 @@
   <meta property="og:title" content="條通散步・開運扭蛋機" />
   <meta property="og:description" content="點擊開啟 LINE 參加抽獎，有機會獲得條通小狸貓達摩通開運款鑰匙圈！" />
   <meta property="og:type" content="website" />
+  <script>
+    // 進頁立即觸發跳轉，不等整個頁面載入也不設延遲
+    (function () {
+      var LIFF_PATH = '2004592763-GPO8BX8l/game?code=joleehistrollintiotong';
+      var HTTPS_URL = 'https://liff.line.me/' + LIFF_PATH;
+      var LINE_SCHEME_URL = 'line://app/' + LIFF_PATH;
+      var ANDROID_INTENT_URL =
+        'intent://app/' + LIFF_PATH +
+        '#Intent;scheme=line;package=jp.naver.line.android;' +
+        'S.browser_fallback_url=' + encodeURIComponent(HTTPS_URL) + ';end';
+
+      var ua = navigator.userAgent || '';
+      var isLine = /Line\//i.test(ua);
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+      if (isLine) {
+        window.location.replace(HTTPS_URL);
+      } else if (isAndroid) {
+        window.location.replace(ANDROID_INTENT_URL);
+      } else if (isIOS) {
+        window.location.href = LINE_SCHEME_URL;
+      } else {
+        window.location.replace(HTTPS_URL);
+      }
+    })();
+  </script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -56,7 +83,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
       width: 100%;
       padding: 15px 16px;
       border: none;
@@ -68,36 +94,13 @@
       text-decoration: none;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28);
-      transition: transform 0.1s ease, opacity 0.2s ease;
+      transition: transform 0.1s ease;
     }
     .btn-line:active {
       transform: scale(0.98);
     }
-    .btn-secondary {
-      display: block;
-      width: 100%;
-      margin-top: 10px;
-      padding: 12px 16px;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      background: #ffffff;
-      color: #334155;
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .btn-secondary:active {
-      background: #f8fafc;
-    }
-    .copy-feedback {
-      font-size: 12px;
-      color: #16a34a;
-      min-height: 18px;
-      margin-top: 8px;
-    }
     .guide {
-      margin-top: 18px;
+      margin-top: 20px;
       padding: 14px 16px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -124,86 +127,41 @@
 <body>
   <main class="card">
     <div class="badge">大正町條通商圈</div>
-    <h1 class="title">正在為你開啟 LINE 活動</h1>
-    <p class="subtitle" id="status-text">系統將自動跳轉至 LINE 參加開運扭蛋抽獎，若未自動開啟請點擊下方按鈕。</p>
+    <h1 class="title">前往 LINE 參加抽獎</h1>
+    <p class="subtitle">若畫面沒有自動開啟 LINE，請直接點擊下方按鈕。</p>
 
-    <button id="open-line-btn" class="btn-line" type="button">
+    <a id="open-line-btn" class="btn-line" href="line://app/2004592763-GPO8BX8l/game?code=joleehistrollintiotong">
       立即開啟 LINE 參加抽獎
-    </button>
+    </a>
 
-    <button id="copy-btn" class="btn-secondary" type="button">
-      複製活動網址
-    </button>
-    <div id="copy-feedback" class="copy-feedback"></div>
-
-    <div class="guide" id="iab-guide">
-      <div class="guide-title">無法直接開啟 LINE 嗎？</div>
+    <div class="guide">
+      <div class="guide-title">點擊後還是沒跳轉嗎？</div>
       <ol>
-        <li>點擊畫面右上角或右下角的 <strong>「⋯」</strong></li>
-        <li>選擇 <strong>「在外部瀏覽器開啟」</strong>（Safari / Chrome）即可自動跳轉</li>
+        <li>點畫面右上角或右下角的 <strong>「⋯」</strong></li>
+        <li>選擇 <strong>「在外部瀏覽器開啟」</strong>（Safari / Chrome）</li>
       </ol>
     </div>
   </main>
 
   <script>
-    // ===== 活動設定區 =====
-    const LIFF_PATH = '2004592763-GPO8BX8l/game?code=joleehistrollintiotong';
-    // ======================
+    (function () {
+      var LIFF_PATH = '2004592763-GPO8BX8l/game?code=joleehistrollintiotong';
+      var HTTPS_URL = 'https://liff.line.me/' + LIFF_PATH;
+      var ANDROID_INTENT_URL =
+        'intent://app/' + LIFF_PATH +
+        '#Intent;scheme=line;package=jp.naver.line.android;' +
+        'S.browser_fallback_url=' + encodeURIComponent(HTTPS_URL) + ';end';
 
-    const HTTPS_URL = 'https://liff.line.me/' + LIFF_PATH;
-    const LINE_SCHEME_URL = 'line://app/' + LIFF_PATH;
-    const ANDROID_INTENT_URL =
-      'intent://app/' + LIFF_PATH +
-      '#Intent;scheme=line;package=jp.naver.line.android;' +
-      'S.browser_fallback_url=' + encodeURIComponent(HTTPS_URL) + ';end';
-
-    const ua = navigator.userAgent || '';
-    const isLine = /Line\//i.test(ua);
-    const isAndroid = /Android/i.test(ua);
-    const isIOS = /iPhone|iPad|iPod/i.test(ua);
-
-    function openLineApp() {
-      if (isLine) {
-        window.location.replace(HTTPS_URL);
-        return;
+      var ua = navigator.userAgent || '';
+      var btn = document.getElementById('open-line-btn');
+      if (/Line\//i.test(ua)) {
+        btn.href = HTTPS_URL;
+      } else if (/Android/i.test(ua)) {
+        btn.href = ANDROID_INTENT_URL;
+      } else if (!/iPhone|iPad|iPod/i.test(ua)) {
+        btn.href = HTTPS_URL;
       }
-      if (isAndroid) {
-        window.location.href = ANDROID_INTENT_URL;
-        return;
-      }
-      if (isIOS) {
-        window.location.href = LINE_SCHEME_URL;
-        return;
-      }
-      // 電腦版直接導向原本的 LIFF 網址
-      window.location.href = HTTPS_URL;
-    }
-
-    // 點擊按鈕手動喚起（部分內建瀏覽器只允許使用者點擊觸發跳轉）
-    document.getElementById('open-line-btn').addEventListener('click', openLineApp);
-
-    // 複製連結備用
-    const copyBtn = document.getElementById('copy-btn');
-    const copyFeedback = document.getElementById('copy-feedback');
-    copyBtn.addEventListener('click', async function () {
-      try {
-        await navigator.clipboard.writeText(HTTPS_URL);
-        copyFeedback.textContent = '已複製網址！可貼至 LINE 聊天室直接開啟';
-      } catch (e) {
-        const input = document.createElement('input');
-        input.value = HTTPS_URL;
-        document.body.appendChild(input);
-        input.select();
-        document.execCommand('copy');
-        document.body.removeChild(input);
-        copyFeedback.textContent = '已複製網址！可貼至 LINE 聊天室直接開啟';
-      }
-    });
-
-    // 進頁後自動嘗試喚起 LINE
-    window.addEventListener('load', function () {
-      setTimeout(openLineApp, 250);
-    });
+    })();
   </script>
 </body>
 </html>
