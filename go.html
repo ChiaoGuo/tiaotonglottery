@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>條通散步・開運扭蛋機｜開啟 LINE 參加抽獎</title>
+  <meta property="og:title" content="條通散步・開運扭蛋機" />
+  <meta property="og:description" content="點擊開啟 LINE 參加抽獎，有機會獲得條通小狸貓達摩通開運款鑰匙圈！" />
+  <meta property="og:type" content="website" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 32px 24px 26px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0 0 8px;
+      color: #0f172a;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.6;
+      margin: 0 0 24px;
+    }
+    .btn-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 16px;
+      border: none;
+      border-radius: 14px;
+      background: #06c755;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28);
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+    .btn-line:active {
+      transform: scale(0.98);
+    }
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 16px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-secondary:active {
+      background: #f8fafc;
+    }
+    .copy-feedback {
+      font-size: 12px;
+      color: #16a34a;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+    .guide {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      text-align: left;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.65;
+    }
+    .guide-title {
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    .guide ol {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+    .guide li {
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">大正町條通商圈</div>
+    <h1 class="title">正在為你開啟 LINE 活動</h1>
+    <p class="subtitle" id="status-text">系統將自動跳轉至 LINE 參加開運扭蛋抽獎，若未自動開啟請點擊下方按鈕。</p>
+
+    <button id="open-line-btn" class="btn-line" type="button">
+      立即開啟 LINE 參加抽獎
+    </button>
+
+    <button id="copy-btn" class="btn-secondary" type="button">
+      複製活動網址
+    </button>
+    <div id="copy-feedback" class="copy-feedback"></div>
+
+    <div class="guide" id="iab-guide">
+      <div class="guide-title">無法直接開啟 LINE 嗎？</div>
+      <ol>
+        <li>點擊畫面右上角或右下角的 <strong>「⋯」</strong></li>
+        <li>選擇 <strong>「在外部瀏覽器開啟」</strong>（Safari / Chrome）即可自動跳轉</li>
+      </ol>
+    </div>
+  </main>
+
+  <script>
+    // ===== 活動設定區 =====
+    const LIFF_PATH = '2004592763-GPO8BX8l/game?code=joleehistrollintiotong';
+    // ======================
+
+    const HTTPS_URL = 'https://liff.line.me/' + LIFF_PATH;
+    const LINE_SCHEME_URL = 'line://app/' + LIFF_PATH;
+    const ANDROID_INTENT_URL =
+      'intent://app/' + LIFF_PATH +
+      '#Intent;scheme=line;package=jp.naver.line.android;' +
+      'S.browser_fallback_url=' + encodeURIComponent(HTTPS_URL) + ';end';
+
+    const ua = navigator.userAgent || '';
+    const isLine = /Line\//i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    function openLineApp() {
+      if (isLine) {
+        window.location.replace(HTTPS_URL);
+        return;
+      }
+      if (isAndroid) {
+        window.location.href = ANDROID_INTENT_URL;
+        return;
+      }
+      if (isIOS) {
+        window.location.href = LINE_SCHEME_URL;
+        return;
+      }
+      // 電腦版直接導向原本的 LIFF 網址
+      window.location.href = HTTPS_URL;
+    }
+
+    // 點擊按鈕手動喚起（部分內建瀏覽器只允許使用者點擊觸發跳轉）
+    document.getElementById('open-line-btn').addEventListener('click', openLineApp);
+
+    // 複製連結備用
+    const copyBtn = document.getElementById('copy-btn');
+    const copyFeedback = document.getElementById('copy-feedback');
+    copyBtn.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(HTTPS_URL);
+        copyFeedback.textContent = '已複製網址！可貼至 LINE 聊天室直接開啟';
+      } catch (e) {
+        const input = document.createElement('input');
+        input.value = HTTPS_URL;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        copyFeedback.textContent = '已複製網址！可貼至 LINE 聊天室直接開啟';
+      }
+    });
+
+    // 進頁後自動嘗試喚起 LINE
+    window.addEventListener('load', function () {
+      setTimeout(openLineApp, 250);
+    });
+  </script>
+</body>
+</html>
